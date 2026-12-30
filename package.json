@@ -1,0 +1,21 @@
+{
+  "name": "autonomous-saas-starter-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-monthly-fee 2027 Autonomous SaaS Starter & AI Builder Break-Even Calculator (Claude Code, Codex, Gemini CLI, StackBlitz, Founden Desktop)",
+  "scripts": {
+    "dev": "npx -y serve -s . -l 5173",
+    "start": "npx -y serve -s . -l 5173"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "ai-app-builder",
+    "saas-starter",
+    "mcp",
+    "stripe",
+    "founden"
+  ],
+  "license": "MIT"
+}
