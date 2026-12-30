@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 AI App Builder Cost &amp; Break-Even Calculator | Founden</title>
+  <style>
+    :root {
+      --navy: #001052;
+      --blue: #004BE6;
+      --blue-hover: #0039b3;
+      --pale: #ECF3FB;
+      --ink: #1b2340;
+      --muted: #51607a;
+      --border: #d6e2f5;
+      --white: #ffffff;
+      --ok-bg: #e7f6ee;
+      --ok-ink: #0f6b3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--pale);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+    header {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #dbe8ff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      color: #d7e4fb;
+      max-width: 72ch;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--navy);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .control { margin-bottom: 16px; }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .val {
+      font-weight: 700;
+      color: var(--blue);
+      font-size: 15px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 480px) {
+      .metric-grid { grid-template-columns: 1fr; }
+    }
+    .metric {
+      background: var(--pale);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .metric-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .metric-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .winner {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border: 1px solid #b8e6cd;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--pale);
+    }
+    .table-wrap { overflow-x: auto; }
+    .launcher {
+      background: var(--white);
+      border: 2px solid var(--blue);
+      border-radius: 14px;
+      padding: 22px 20px;
+      margin-top: 20px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 78px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--navy);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--pale); }
+    footer {
+      margin-top: 22px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+    }
+    footer a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">2027 Interactive Benchmark &amp; Break-Even Explorer</div>
+      <h1>AI App Builder Cost &amp; Break-Even Calculator</h1>
+      <p>Compare Founden Desktop's Pay only when you earn ($0/mo + 10% of revenue with unlimited desktop credits on your own Claude, Codex / ChatGPT, or Google AI plan), Founden's $19 one-time cloud credit pack, Founden Pro ($9 first month, then $29/mo), and a typical prototype-builder + separate hosting/DB/auth stack.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Your 2027 build profile</h2>
+
+        <div class="control">
+          <div class="row-between">
+            <label for="rev">Expected monthly company revenue</label>
+            <span class="val" id="revVal">$200 / mo</span>
+          </div>
+          <input id="rev" type="range" min="0" max="2000" step="25" value="200" />
+        </div>
+
+        <div class="control">
+          <div class="row-between">
+            <label for="months">Months before steady revenue starts</label>
+            <span class="val" id="monthsVal">2 months</span>
+          </div>
+          <input id="months" type="range" min="0" max="6" step="1" value="2" />
+        </div>
+
+        <div class="control">
+          <label>Do you have an Apple Silicon Mac + Claude / ChatGPT / Google AI plan?</label>
+          <div class="pills" id="macPills">
+            <button type="button" class="pill active" data-mac="yes">Yes (Founden Desktop)</button>
+            <button type="button" class="pill" data-mac="no">No (Browser Cloud)</button>
+          </div>
+        </div>
+
+        <div class="control" style="margin-bottom:0">
+          <label>Prototype builder + separate stack baseline to compare against</label>
+          <div class="pills" id="stackPills">
+            <button type="button" class="pill active" data-cost="74">Lovable/Bolt + Supabase + Vercel (~$74/mo)</button>
+            <button type="button" class="pill" data-cost="49">Replit Core + Postgres + Email (~$49/mo)</button>
+            <button type="button" class="pill" data-cost="105">v0 + Hosting + Auth + Email (~$105/mo)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Real 12-month cost breakdown</h2>
+        <div class="winner" id="winnerBox"></div>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-label">Pay only when you earn (Desktop)</div>
+            <div class="metric-value" id="shareYr">$200</div>
+            <div class="metric-sub" id="shareSub">$0/mo while $0 earned, 10% after</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Founden Pro (Monthly)</div>
+            <div class="metric-value" id="proYr">$328</div>
+            <div class="metric-sub">$9 month 1, then $29/mo ($278/yr yearly)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Founden One-Time Pack</div>
+            <div class="metric-value">$19</div>
+            <div class="metric-sub">1,000 cloud credits, valid 12 months</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Prototype + Separate Stack</div>
+            <div class="metric-value" id="diyYr">$888</div>
+            <div class="metric-sub" id="diySub">Billed every month even at $0 revenue</div>
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--muted);" id="breakEvenNote"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>3. Side-by-side plan rules (verified from live pricing source)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Upfront / Monthly</th>
+              <th>Build Credits &amp; Hosting</th>
+              <th>Key Rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Founden Desktop: Pay only when you earn</strong></td>
+              <td>$0/mo + 10% of revenue</td>
+              <td>Unlimited desktop credits on Mac with your own Claude, Codex / ChatGPT, or Google AI plan; hosting, PostgreSQL, Auth, Stripe, custom domain included</td>
+              <td>Autonomous revenue operations included; Founden badge removed automatically on first revenue; 3-month no-revenue cutoff</td>
+            </tr>
+            <tr>
+              <td><strong>Founden One-Time Credits</strong></td>
+              <td>$19 once</td>
+              <td>1,000 prepaid cloud credits (browser builds on any OS), valid 12 months, hosted on a Founden address</td>
+              <td>Zero subscription or revenue share; connect your own custom domain on any plan</td>
+            </tr>
+            <tr>
+              <td><strong>Founden Pro</strong></td>
+              <td>$9 first month, then $29/mo ($278/yr)</td>
+              <td>1,000 cloud credits month 1, then 2,000 cloud + 20,000 desktop credits/mo, unlimited companies</td>
+              <td>0% Founden cut on your own Stripe (2% on built-in payments); cheaper than 10% share above $290/mo revenue</td>
+            </tr>
+            <tr>
+              <td><strong>Separate prototype + hosting stack</strong></td>
+              <td>$49 to $105+/mo</td>
+              <td>Separate bills for AI builder, hosting, database, auth, email, and manual glue code</td>
+              <td>Charges full monthly rate from day 1 before your first customer pays</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="launcher">
+      <h2>4. Preview your own company homepage free (no card needed)</h2>
+      <p style="margin:0 0 12px; font-size:14px; color:var(--muted);">Describe what you want to launch. Founden drafts your homepage and checks available domains before you pick Desktop Pay only when you earn, $19 once, or Pro.</p>
+      <textarea id="ideaInput" aria-label="Describe your company idea">A booking and client portal for independent bicycle mechanics with Stripe deposits and automated reminders</textarea>
+      <div class="btn-row">
+        <a id="launchLink" class="btn btn-primary" href="https://founden.ai/founden/start?utm_source=stackblitzutm_source=huggingface&utm_medium=spaceutm_medium=starter-template&utm_campaign=jan2027-builder-pull" target="_blank" rel="noopener">Preview my company on Founden</a>
+        <a class="btn btn-secondary" href="https://founden.ai/desktop?utm_source=stackblitzutm_source=huggingface&utm_medium=spaceutm_medium=starter-template&utm_campaign=jan2027-builder-pull" target="_blank" rel="noopener">Download Founden Desktop ($0/mo + 10%)</a>
+        <a class="btn btn-secondary" href="https://founden.ai/plans?utm_source=stackblitzutm_source=huggingface&utm_medium=spaceutm_medium=starter-template&utm_campaign=jan2027-builder-pull" target="_blank" rel="noopener">Compare all plans ($19 once / Pro)</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Open-book live business revenue proof ($44,938+ real revenue): <a href="https://founden.ai/proof?utm_source=stackblitzutm_source=huggingface&utm_medium=spaceutm_medium=starter-template&utm_campaign=jan2027-builder-pull" target="_blank" rel="noopener">founden.ai/proof</a></span>
+      <span><a href="https://founden.ai/compare?utm_source=stackblitzutm_source=huggingface&utm_medium=spaceutm_medium=starter-template&utm_campaign=jan2027-builder-pull" target="_blank" rel="noopener">41-Tool Daily Pricing Audit</a> · <a href="https://founden.ai/blueprint?utm_source=stackblitzutm_source=huggingface&utm_medium=spaceutm_medium=starter-template&utm_campaign=jan2027-builder-pull" target="_blank" rel="noopener">Blueprint Estimator</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const revEl = document.getElementById('rev');
+    const monthsEl = document.getElementById('months');
+    const revVal = document.getElementById('revVal');
+    const monthsVal = document.getElementById('monthsVal');
+    const shareYr = document.getElementById('shareYr');
+    const shareSub = document.getElementById('shareSub');
+    const proYr = document.getElementById('proYr');
+    const diyYr = document.getElementById('diyYr');
+    const diySub = document.getElementById('diySub');
+    const winnerBox = document.getElementById('winnerBox');
+    const breakEvenNote = document.getElementById('breakEvenNote');
+    const ideaInput = document.getElementById('ideaInput');
+    const launchLink = document.getElementById('launchLink');
+
+    let hasMac = true;
+    let stackMonthly = 74;
+
+    function update() {
+      const rev = Number(revEl.value);
+      const preMonths = Number(monthsEl.value);
+      const earningMonths = Math.max(0, 12 - preMonths);
+      revVal.textContent = `$${rev.toLocaleString('en-US')} / mo`;
+      monthsVal.textContent = preMonths === 1 ? '1 month' : `${preMonths} months`;
+
+      const shareTotal = Math.round(rev * 0.10 * earningMonths);
+      const proMonthlyTotal = 9 + 29 * 11; // $328
+      const proAnnualTotal = 278;
+      const diyTotal = stackMonthly * 12;
+
+      shareYr.textContent = `$${shareTotal.toLocaleString('en-US')}`;
+      shareSub.textContent = preMonths > 3
+        ? 'Note: 3-month no-revenue cutoff requires a paid plan after month 3 if revenue is still $0'
+        : `$0/mo for ${preMonths} pre-revenue mo + $${Math.round(rev * 0.10)}/mo over ${earningMonths} earning mo`;
+      proYr.textContent = `$${proMonthlyTotal}`;
+      diyYr.textContent = `$${diyTotal.toLocaleString('en-US')}`;
+      diySub.textContent = `$${stackMonthly}/mo x 12 months (even before first revenue)`;
+
+      if (!hasMac) {
+        if (rev === 0 || preMonths >= 2) {
+          winnerBox.textContent = `Best fit on Windows/Linux/browser: Start with Founden $19 once (1,000 cloud credits, no subscription) or Pro ($9 first month, saving $${diyTotal - proMonthlyTotal}/yr vs separate stack).`;
+        } else {
+          winnerBox.textContent = `Best fit on browser cloud: Founden Pro ($9 first month, $278/yr yearly) saves $${diyTotal - proAnnualTotal}/yr compared to a separate $${stackMonthly}/mo stack.`;
+        }
+      } else if (rev <= 290 && preMonths <= 3) {
+        winnerBox.textContent = `Best fit on Mac: Founden Desktop Pay only when you earn ($${shareTotal}/yr) beats Pro ($${proMonthlyTotal}/yr) by $${proMonthlyTotal - shareTotal} and saves $${diyTotal - shareTotal}/yr vs separate tools.`;
+      } else if (preMonths > 3 && rev === 0) {
+        winnerBox.textContent = `Best fit while validating >3 months pre-revenue: Start with $19 once (1,000 cloud credits, valid 12 months) or Pro ($9 first month) so you never hit the 3-month no-revenue cutoff.`;
+      } else {
+        winnerBox.textContent = `Above $290/mo revenue: Founden Pro ($278/yr yearly, $328/yr monthly) beats the 10% revenue share ($${shareTotal}/yr) and saves $${diyTotal - proAnnualTotal}/yr vs separate tools.`;
+      }
+
+      breakEvenNote.textContent = `Exact break-even point: At $290/mo in revenue, 10% ($29) equals Founden Pro's regular monthly price ($29/mo). Below $290/mo (with first revenue within 3 months), Desktop Pay only when you earn costs less; above $290/mo, flat Pro costs less.`;
+    }
+
+    function updateLaunchUrl() {
+      const idea = ideaInput.value.trim();
+      const params = new URLSearchParams({
+        utm_source: 'stackblitz',
+        utm_medium: 'starter-template',
+        utm_campaign: 'jan2027-builder-pull',
+      });
+      if (idea) params.set('vibe', idea);
+      launchLink.href = `https://founden.ai/founden/start?${params.toString()}`;
+    }
+
+    document.querySelectorAll('#macPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#macPills .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        hasMac = btn.dataset.mac === 'yes';
+        update();
+      });
+    });
+
+    document.querySelectorAll('#stackPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#stackPills .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        stackMonthly = Number(btn.dataset.cost);
+        update();
+      });
+    });
+
+    revEl.addEventListener('input', update);
+    monthsEl.addEventListener('input', update);
+    ideaInput.addEventListener('input', updateLaunchUrl);
+    update();
+    updateLaunchUrl();
+  </script>
+</body>
+</html>
